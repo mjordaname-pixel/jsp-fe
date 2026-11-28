@@ -53,6 +53,7 @@ const experienceLevelOptions: { label: string; value: JobExperienceLevel }[] = [
 type JobFilters = {
   q: string;
   country: string;
+  region: string;
   location: string;
   jobType: string;
   workplaceType: string;
@@ -75,13 +76,16 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
   // more complete. Only filters the user explicitly submits constrain search.
   const effectiveQuery = initialFilters.q;
   const effectiveWorkplace = initialFilters.workplaceType;
-  const effectiveLocation = initialFilters.location;
+  const effectiveLocation = [initialFilters.location, initialFilters.region]
+    .filter(Boolean)
+    .join(", ");
   const effectiveExperience = initialFilters.experienceLevel;
   const isDefaultJobSeekerFeed =
     user?.role === "job_seeker" &&
     initialFilters.page === 1 &&
     !initialFilters.q &&
     !initialFilters.location &&
+    !initialFilters.region &&
     !initialFilters.jobType &&
     !initialFilters.workplaceType &&
     !initialFilters.experienceLevel;
@@ -98,6 +102,20 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
     queryString.set("timeline", initialFilters.timeline);
   }
   queryString.set("page", String(initialFilters.page));
+
+  const navigationQueryString = new URLSearchParams();
+  if (initialFilters.q) navigationQueryString.set("q", initialFilters.q);
+  navigationQueryString.set("country", initialFilters.country);
+  if (initialFilters.region) navigationQueryString.set("region", initialFilters.region);
+  if (initialFilters.location) navigationQueryString.set("city", initialFilters.location);
+  if (initialFilters.jobType) navigationQueryString.set("job_type", initialFilters.jobType);
+  if (initialFilters.workplaceType) navigationQueryString.set("workplace_type", initialFilters.workplaceType);
+  if (initialFilters.experienceLevel) navigationQueryString.set("experience_level", initialFilters.experienceLevel);
+  if (initialFilters.searchMode === "hybrid") navigationQueryString.set("mode", "hybrid");
+  if (initialFilters.searchMode === "hybrid" && initialFilters.timeline) {
+    navigationQueryString.set("timeline", initialFilters.timeline);
+  }
+  navigationQueryString.set("page", String(initialFilters.page));
 
   const jobsQuery = useQuery({
     queryKey: ["jobs", queryString.toString()],
@@ -151,7 +169,8 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
     const params = new URLSearchParams();
     if (filters.q.trim()) params.set("q", filters.q.trim());
     params.set("country", filters.country);
-    if (filters.location.trim()) params.set("location", filters.location.trim());
+    if (filters.region) params.set("region", filters.region);
+    if (filters.location.trim()) params.set("city", filters.location.trim());
     if (filters.jobType) params.set("job_type", filters.jobType);
     if (filters.workplaceType) params.set("workplace_type", filters.workplaceType);
     if (filters.experienceLevel) params.set("experience_level", filters.experienceLevel);
@@ -163,7 +182,7 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
           event_type: "search",
           query: filters.q.trim(),
           country_code: filters.country,
-          location: filters.location.trim() || null,
+          location: [filters.location.trim(), filters.region].filter(Boolean).join(", ") || null,
         }),
       })
         .then(() => queryClient.invalidateQueries({ queryKey: ["job-recommendations"] }))
@@ -231,7 +250,12 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
           <select
             value={filters.country}
             onChange={(event) =>
-              setFilters({ ...filters, country: event.target.value, location: "" })
+              setFilters({
+                ...filters,
+                country: event.target.value,
+                region: "",
+                location: "",
+              })
             }
             className="h-11 w-full rounded-md border border-input bg-white pr-3 pl-9 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-ring/50"
             aria-label="Country"
@@ -245,8 +269,8 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
         </label>
         {regionOptions.length > 0 && (
           <select
-            value={filters.location}
-            onChange={(event) => setFilters({ ...filters, location: event.target.value })}
+            value={filters.region}
+            onChange={(event) => setFilters({ ...filters, region: event.target.value })}
             className="h-11 w-full rounded-md border border-input bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-ring/50 sm:min-w-40 sm:flex-1"
             aria-label={filters.country === "us" ? "State" : "Region"}
           >
@@ -260,6 +284,13 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
             ))}
           </select>
         )}
+        <Input
+          value={filters.location}
+          onChange={(event) => setFilters({ ...filters, location: event.target.value })}
+          placeholder="City"
+          aria-label="City"
+          className="h-11 w-full sm:min-w-40 sm:flex-1"
+        />
         <select
           value={filters.jobType}
           onChange={(event) => setFilters({ ...filters, jobType: event.target.value })}
@@ -418,7 +449,7 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
               variant="outline"
               disabled={!jobsQuery.data.has_previous}
               onClick={() => {
-                const params = new URLSearchParams(queryString);
+                const params = new URLSearchParams(navigationQueryString);
                 params.set("page", String(initialFilters.page - 1));
                 router.push("/jobs?" + params);
               }}
@@ -432,7 +463,7 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
               variant="outline"
               disabled={!jobsQuery.data.has_next}
               onClick={() => {
-                const params = new URLSearchParams(queryString);
+                const params = new URLSearchParams(navigationQueryString);
                 params.set("page", String(initialFilters.page + 1));
                 router.push("/jobs?" + params);
               }}

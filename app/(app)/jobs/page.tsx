@@ -19,6 +19,8 @@ export default async function JobsPage({
   searchParams: Promise<{
     q?: string;
     country?: string;
+    region?: string;
+    city?: string;
     location?: string;
     job_type?: string;
     workplace_type?: string;
@@ -34,7 +36,10 @@ export default async function JobsPage({
     country: /^[a-z]{2}$/i.test(params.country ?? "")
       ? params.country!.toLowerCase()
       : "us",
-    location: params.location ?? "",
+    region: params.region ?? "",
+    // Keep old links using `location` working while new searches expose City
+    // and State/Region as separate controls.
+    location: params.city ?? params.location ?? "",
     jobType: params.job_type ?? "",
     workplaceType: params.workplace_type ?? "",
     experienceLevel: params.experience_level ?? "",

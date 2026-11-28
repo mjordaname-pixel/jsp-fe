@@ -149,9 +149,9 @@ const jobTypes: { value: JobType; label: string }[] = [
   { value: "full-time", label: "Full-time" },
   { value: "part-time", label: "Part-time" },
   { value: "contract", label: "Contract" },
-  { value: "internship", label: "Internship" },
   { value: "freelance", label: "Freelance" },
   { value: "fractional", label: "Fractional" },
+  { value: "internship", label: "Internship" },
 ];
 
 const workplaces: { value: WorkplaceType; label: string }[] = [
@@ -163,6 +163,7 @@ const workplaces: { value: WorkplaceType; label: string }[] = [
 const supportOptions = [
   "Professional training",
   "Academic training",
+  "AI Training",
   "Resume coaching",
   "Interview preparation",
   "Childcare",
