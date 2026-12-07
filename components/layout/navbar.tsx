@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BriefcaseBusiness, Menu, Search } from "lucide-react";
+import { BriefcaseBusiness, Menu, Radio, Search } from "lucide-react";
 
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,12 @@ const audienceItems = [
     label: "Recruiters",
     description: "Build your talent plan",
     icon: BriefcaseBusiness,
+  },
+  {
+    href: "/industry-needs",
+    label: "Industry Needs",
+    description: "See what employers need",
+    icon: Radio,
   },
 ];
 

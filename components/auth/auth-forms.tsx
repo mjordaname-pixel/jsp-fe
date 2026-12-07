@@ -100,51 +100,56 @@ export function SignupForm({
   } = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: { role: defaultRole, remote_preference: false },
+    shouldUnregister: true,
   });
   const role = useWatch({ control, name: "role" });
 
-  const onSubmit = handleSubmit(async (values) => {
-    setSubmitError(null);
-    try {
-      const result = await signup({
-        email: values.email,
-        password: values.password,
-        full_name: values.full_name,
-        role: values.role,
-        company_name: values.role === "recruiter" ? values.company_name : undefined,
-        location: values.role === "job_seeker" ? values.location?.trim() : undefined,
-        skills:
-          values.role === "job_seeker"
-            ? values.skills?.split(",").map((skill) => skill.trim()).filter(Boolean)
-            : undefined,
-        experience_level:
-          values.role === "job_seeker" ? values.experience_level : undefined,
-        preferences:
-          values.role === "job_seeker"
-            ? {
-                target_roles: [values.target_role?.trim()].filter(Boolean),
-                workplace_types: values.remote_preference ? ["remote"] : [],
-              }
-            : undefined,
-      });
-      if (result.verificationEmail) {
-        router.replace("/auth/check-email");
-        return;
+  const onSubmit = handleSubmit(
+    async (values) => {
+      setSubmitError(null);
+      try {
+        const result = await signup({
+          email: values.email,
+          password: values.password,
+          full_name: values.full_name,
+          role: values.role,
+          company_name: values.role === "recruiter" ? values.company_name : undefined,
+          location: values.role === "job_seeker" ? values.location?.trim() : undefined,
+          skills:
+            values.role === "job_seeker"
+              ? values.skills?.split(",").map((skill) => skill.trim()).filter(Boolean)
+              : undefined,
+          experience_level:
+            values.role === "job_seeker" ? values.experience_level : undefined,
+          preferences:
+            values.role === "job_seeker"
+              ? {
+                  target_roles: [values.target_role?.trim()].filter(Boolean),
+                  workplace_types: values.remote_preference ? ["remote"] : [],
+                }
+              : undefined,
+        });
+        if (result.verificationEmail) {
+          router.replace("/auth/check-email");
+          return;
+        }
+        router.replace(values.role === "recruiter" ? "/jobs" : "/profile");
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 409) {
+          setSubmitError("An account with this email already exists.");
+        } else if (error instanceof ApiError && error.status === 422) {
+          setSubmitError("Please check your details and try again.");
+        } else {
+          setSubmitError("We couldn't create your account. Please try again.");
+        }
       }
-      router.replace(values.role === "recruiter" ? "/jobs" : "/profile");
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
-        setSubmitError("An account with this email already exists.");
-      } else if (error instanceof ApiError && error.status === 422) {
-        setSubmitError("Please check your details and try again.");
-      } else {
-        setSubmitError("We couldn't create your account. Please try again.");
-      }
-    }
-  });
+    },
+    () => setSubmitError("Please complete the highlighted fields."),
+  );
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
+      <input type="hidden" {...register("role")} />
       <div>
         <span className="mb-2 block text-sm font-semibold text-slate-800">
           I want to

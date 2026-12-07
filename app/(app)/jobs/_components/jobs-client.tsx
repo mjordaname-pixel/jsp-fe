@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness, Loader2, MapPin, Plus, Search, Sparkles } from "lucide-react";
+import { BriefcaseBusiness, Loader2, MapPin, Plus, Rocket, Search, Sparkles } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { AiQueryInput } from "@/components/search/ai-query-input";
@@ -12,6 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/api-client";
+import {
+  discoveryCollections,
+  type DiscoveryCollectionKey,
+} from "@/lib/job-discovery-collections";
 import {
   countryOptions,
   regionOptionsForCountry,
@@ -52,6 +56,7 @@ const experienceLevelOptions: { label: string; value: JobExperienceLevel }[] = [
 
 type JobFilters = {
   q: string;
+  discover: DiscoveryCollectionKey | "";
   country: string;
   region: string;
   location: string;
@@ -105,6 +110,7 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
 
   const navigationQueryString = new URLSearchParams();
   if (initialFilters.q) navigationQueryString.set("q", initialFilters.q);
+  if (initialFilters.discover) navigationQueryString.set("discover", initialFilters.discover);
   navigationQueryString.set("country", initialFilters.country);
   if (initialFilters.region) navigationQueryString.set("region", initialFilters.region);
   if (initialFilters.location) navigationQueryString.set("city", initialFilters.location);
@@ -168,6 +174,7 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
     event.preventDefault();
     const params = new URLSearchParams();
     if (filters.q.trim()) params.set("q", filters.q.trim());
+    if (filters.discover) params.set("discover", filters.discover);
     params.set("country", filters.country);
     if (filters.region) params.set("region", filters.region);
     if (filters.location.trim()) params.set("city", filters.location.trim());
@@ -231,6 +238,49 @@ export function JobsClient({ initialFilters }: { initialFilters: JobFilters }) {
       <AiQueryInput
         placeholder="Ask CirWork to find a role, explain your options, or guide your next step..."
       />
+
+      {user?.role === "job_seeker" && (
+        <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-6">
+          <div className="flex flex-wrap gap-2" aria-label="Job discovery views">
+            <Button asChild variant={!initialFilters.discover ? "default" : "outline"} className="rounded-xl">
+              <Link href="/jobs">All jobs</Link>
+            </Button>
+            {(Object.entries(discoveryCollections) as [DiscoveryCollectionKey, (typeof discoveryCollections)[DiscoveryCollectionKey]][]).map(([key, collection]) => (
+              <Button key={key} asChild variant={initialFilters.discover === key ? "default" : "outline"} className="rounded-xl">
+                <Link href={`/jobs?discover=${key}`}>{collection.label}</Link>
+              </Button>
+            ))}
+          </div>
+          {initialFilters.discover && (
+            <div className="mt-5 rounded-2xl bg-gradient-to-br from-blue-950 to-blue-800 p-5 text-white sm:p-6">
+              <div className="flex items-start gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-blue-100">
+                  {initialFilters.discover === "emerging" ? <Sparkles className="size-5" aria-hidden="true" /> : <Rocket className="size-5" aria-hidden="true" />}
+                </span>
+                <div>
+                  <h2 className="text-lg font-bold">{discoveryCollections[initialFilters.discover].label}</h2>
+                  <p className="mt-1 text-sm leading-6 text-blue-100">{discoveryCollections[initialFilters.discover].description}</p>
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {discoveryCollections[initialFilters.discover].topics.map((topic) => {
+                  const selected = initialFilters.q === topic.query;
+                  const params = new URLSearchParams({ discover: initialFilters.discover, q: topic.query });
+                  return (
+                    <Link
+                      key={topic.query}
+                      href={`/jobs?${params}`}
+                      className={selected ? "rounded-full bg-white px-3 py-2 text-sm font-bold text-blue-900" : "rounded-full bg-white/10 px-3 py-2 text-sm font-semibold text-blue-50 ring-1 ring-white/20 transition hover:bg-white/20"}
+                    >
+                      {topic.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       <form
         onSubmit={applyFilters}

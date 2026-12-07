@@ -78,6 +78,7 @@ export function Footer() {
             className="flex flex-wrap gap-x-6 gap-y-3 font-semibold"
           >
             <Link href="/jobs" className="hover:text-blue-700">Find jobs</Link>
+            <Link href="/industry-needs" className="hover:text-blue-700">Industry needs</Link>
             <Link href="/auth/signup?role=recruiter" className="hover:text-blue-700">For recruiters</Link>
             <Link href="/auth/login" className="hover:text-blue-700">Log in</Link>
             <Link href="/auth/signup" className="hover:text-blue-700">Sign up</Link>

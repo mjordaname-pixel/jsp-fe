@@ -9,6 +9,7 @@ import {
   FileText,
   LogOut,
   MessageCircle,
+  Radio,
   Search,
   Target,
   UserRound,
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 
 const seekerNav = [
   { href: "/jobs", label: "Find jobs", icon: Search },
+  { href: "/industry-needs", label: "Industry needs", icon: Radio },
   { href: "/resumes", label: "My resumes", icon: FileText },
   { href: "/assistants/job-discovery", label: "AI assistants", icon: MessageCircle },
   { href: "/profile", label: "Profile", icon: UserRound },
@@ -29,6 +31,7 @@ const seekerNav = [
 
 const recruiterNav = [
   { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
+  { href: "/industry-needs", label: "Industry needs", icon: Radio },
   { href: "/resumes", label: "Find candidates", icon: Search },
   { href: "/talent", label: "Talent strategy", icon: Target },
   { href: "/assistants/recruiter", label: "AI assistants", icon: Compass },

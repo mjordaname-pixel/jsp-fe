@@ -17,7 +17,7 @@ export const signupSchema = z
     location: z.string().max(160).optional(),
     skills: z.string().max(1000).optional(),
     experience_level: z.enum(["entry", "mid", "senior", "lead", "executive"]).optional(),
-    remote_preference: z.boolean(),
+    remote_preference: z.boolean().optional(),
   })
   .superRefine((data, context) => {
     if (data.role === "recruiter" && !data.company_name?.trim()) {

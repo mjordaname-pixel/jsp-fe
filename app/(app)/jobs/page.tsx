@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
 import { JobsClient } from "./_components/jobs-client";
+import {
+  discoveryCollections,
+  isDiscoveryCollection,
+  type DiscoveryCollectionKey,
+} from "@/lib/job-discovery-collections";
 
 const validTimelines = new Set([
   "urgent",
@@ -18,6 +23,7 @@ export default async function JobsPage({
 }: {
   searchParams: Promise<{
     q?: string;
+    discover?: string;
     country?: string;
     region?: string;
     city?: string;
@@ -31,8 +37,15 @@ export default async function JobsPage({
   }>;
 }) {
   const params = await searchParams;
+  const discover: DiscoveryCollectionKey | "" = isDiscoveryCollection(params.discover)
+    ? params.discover
+    : "";
+  const collectionQuery = discover
+    ? discoveryCollections[discover].topics[0]?.query ?? ""
+    : "";
   const initialFilters = {
-    q: params.q ?? "",
+    q: params.q ?? collectionQuery,
+    discover,
     country: /^[a-z]{2}$/i.test(params.country ?? "")
       ? params.country!.toLowerCase()
       : "us",

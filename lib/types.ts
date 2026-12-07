@@ -1,3 +1,26 @@
+export type IndustryNeed = {
+  id: string;
+  recruiter_id: string;
+  company_name: string;
+  title: string;
+  industry: string;
+  location: string | null;
+  roles_needed: string[];
+  skills_needed: string[];
+  timeframe: string | null;
+  description: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type IndustryNeedList = {
+  items: IndustryNeed[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+};
+
 export type UserRole = "job_seeker" | "recruiter";
 export type ExperienceLevel = "entry" | "mid" | "senior" | "lead" | "executive";
 
