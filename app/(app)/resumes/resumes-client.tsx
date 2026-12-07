@@ -11,14 +11,18 @@ import { ApiError, apiRequest } from "@/lib/api-client";
 import { useAuthStore } from "@/lib/store/auth-store";
 import type { CandidateList, Resume } from "@/lib/types";
 
-export function ResumesClient() {
+export function ResumesClient({ initialQuery = "" }: { initialQuery?: string }) {
   const user = useAuthStore((state) => state.user);
-  return user?.role === "recruiter" ? <CandidateSearch /> : <ResumeWorkspace />;
+  return user?.role === "recruiter" ? (
+    <CandidateSearch initialQuery={initialQuery} />
+  ) : (
+    <ResumeWorkspace />
+  );
 }
 
-function CandidateSearch() {
-  const [draft, setDraft] = useState("");
-  const [query, setQuery] = useState("");
+function CandidateSearch({ initialQuery }: { initialQuery: string }) {
+  const [draft, setDraft] = useState(initialQuery);
+  const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(1);
   const candidates = useQuery({
     queryKey: ["candidate-search", query, page],

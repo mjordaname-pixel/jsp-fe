@@ -79,10 +79,10 @@ const pillars: {
     key: "create_value",
     shortLabel: "Create value",
     title: "Create value through talent",
-    description: "Connect people priorities to company strategy and measurable outcomes.",
-    placeholder: "Example: Map priority roles to this year's growth strategy",
-    href: "/assistants/recruiter",
-    actionLabel: "Open recruiter assistant",
+    description: "Define the business outcomes the company needs and the roles or capabilities that can help deliver them.",
+    placeholder: "Example: Healthcare sales leadership to support market expansion",
+    href: "/assistants/hiring-retention",
+    actionLabel: "Plan with the assistant",
     icon: Target,
   },
 ];
@@ -292,6 +292,14 @@ function PillarPanel({
               <span className={action.completed ? "flex-1 text-sm text-slate-400 line-through" : "flex-1 text-sm font-medium text-slate-700"}>
                 {action.title}
               </span>
+              {pillar.key === "create_value" && (
+                <Button asChild type="button" variant="outline" size="sm">
+                  <Link href={`/resumes?q=${encodeURIComponent(action.title)}`}>
+                    <Search aria-hidden="true" />
+                    Find candidates
+                  </Link>
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="ghost"
